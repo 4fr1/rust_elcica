@@ -1,0 +1,44 @@
+name: Update BTC statistics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-statistics
+  cancel-in-progress: false
+
+jobs:
+  update-btc-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+
+      - name: Install minimal R dependencies
+        run: |
+          Rscript -e 'install.packages(c("curl", "jsonlite"), repos = "https://cloud.r-project.org")'
+
+      - name: Calculate BTC statistics
+        run: Rscript r-stats/hitung_stats.R
+
+      - name: Commit and push updated statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/btc_stats.json
+          if git diff --cached --quiet; then
+            echo "BTC statistics have not changed."
+          else
+            git commit -m "Update BTC price statistics"
+            git push
+          fi
