@@ -10,3 +10,6 @@ custom_domain = true
 
 [build]
 command = "cargo install -q worker-build && worker-build --release"
+
+[observability]
+enabled = true
