@@ -6,6 +6,11 @@ on:
     branches:
       - main
       - master
+    paths-ignore:
+      - ".github/workflows/r-stats.yml"
+      - "data/btc_stats.json"
+      - "r-stats/**"
+      - "README.md"
 
 jobs:
   deploy:
