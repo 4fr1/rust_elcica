@@ -3,6 +3,9 @@ use serde_json::{json, Value};
 use wasm_bindgen::JsValue;
 use worker::*;
 
+mod providers;
+mod agents;
+
 #[derive(Template)]
 #[template(path = "index.html")]
 struct IndexTemplate {
@@ -95,7 +98,7 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
         _ => model,
     };
 
-    let mut headers = Headers::new();
+    let headers = Headers::new();
     headers.set("Content-Type", "application/json")?;
 
     let (target_url, payload) = match provider.as_str() {
@@ -184,6 +187,82 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
     )
 }
 
+
+
+async fn handle_agent(mut req: Request, env: &Env) -> Result<Response> {
+    let raw_body = req.text().await.unwrap_or_default();
+
+    let input: Value = match serde_json::from_str(&raw_body) {
+        Ok(v) => v,
+        Err(_) => {
+            return json_cors(
+                &json!({ "ok": false, "error": "Body harus JSON valid." }),
+                400,
+            );
+        }
+    };
+
+    let task = input["task"].as_str().unwrap_or("").trim();
+
+    if task.is_empty() {
+        return json_cors(
+            &json!({ "ok": false, "error": "Field task tidak boleh kosong." }),
+            400,
+        );
+    }
+
+    let provider = env.secret("AI_PROVIDER")
+        .ok()
+        .map(|s| s.to_string().to_lowercase())
+        .unwrap_or_else(|| "gemini".to_string());
+
+if provider != "gemini" {
+    return json_cors(
+        &json!({
+            "ok": false,
+            "error": "Agent saat ini hanya mendukung Gemini."
+        }),
+        400,
+    );
+}
+    let api_key = match env.secret("AI_API_KEY") {
+        Ok(secret) => secret.to_string(),
+        Err(_) => {
+            return json_cors(
+                &json!({ "ok": false, "error": "Konfigurasi AI_API_KEY tidak tersedia." }),
+                500,
+            );
+        }
+    };
+
+    let model = env.secret("AI_MODEL")
+        .ok()
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| "gemini-3.5-flash-lite".to_string());
+
+    let config = providers::ProviderConfig {
+        api_key,
+        model,
+    };
+
+    match agents::research::run(task, &provider, &config).await {
+        Ok(report) => json_cors(
+            &json!({
+                "ok": true,
+                "result": report
+            }),
+            200,
+        ),
+        Err(_) => json_cors(
+            &json!({
+                "ok": false,
+                "error": "Research Agent gagal memproses tugas."
+            }),
+            502,
+        ),
+    }
+}
+
 #[event(fetch)]
 pub async fn main(
     req: Request,
@@ -212,6 +291,12 @@ pub async fn main(
 
         // Endpoint BYOK AI Company
         (Method::Post, "/api/ai") => handle_ai(req, &env).await,
+
+(Method::Options, "/api/agent") =>
+    with_cors(Response::empty()?.with_status(204)),
+
+(Method::Post, "/api/agent") =>
+    handle_agent(req, &env).await,
 
         _ => {
             let page = IndexTemplate {
