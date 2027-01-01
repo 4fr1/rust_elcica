@@ -74,7 +74,7 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
         return json_cors(
             &json!({
                 "ok": false,
-                "error": ""Binding AI_API_KEY berhasil dibaca, tetapi nilainya kosong."
+                "error": "Binding AI_API_KEY berhasil dibaca, tetapi nilainya kosong."
             }),
             500,
         );
