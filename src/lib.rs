@@ -77,6 +77,10 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
             "claude" => "claude-3-5-sonnet-latest".to_string(),
             _ => "gemini-3.5-flash-lite".to_string(),
         });
+    let model = match model.as_str() {
+        "gemini-2.5-flash" | "gemini-2.5-flash-lite" => "gemini-3.5-flash-lite".to_string(),
+        _ => model,
+    };
 
     let mut headers = Headers::new();
     headers.set("Content-Type", "application/json")?;
