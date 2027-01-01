@@ -50,18 +50,31 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
         .or_else(|| env.secret("AI_PROVIDER").ok().map(|s| s.to_string().to_lowercase()))
         .unwrap_or_else(|| "gemini".to_string());
 
-    let api_key = input["api_key"]
+        let api_key = if let Some(key) = input["api_key"]
         .as_str()
         .filter(|s| !s.trim().is_empty())
-        .map(|s| s.to_string())
-        .or_else(|| env.secret("AI_API_KEY").ok().map(|s| s.to_string()))
-        .unwrap_or_default();
-
+    {
+        key.to_string()
+    } else {
+        match env.secret("AI_API_KEY") {
+            Ok(secret) => secret.to_string(),
+            Err(err) => {
+                return json_cors(
+                    &json!({
+                        "ok": false,
+                        "error": "Gagal membaca binding AI_API_KEY",
+                        "debug": format!("{:?}", err)
+                    }),
+                    500,
+                );
+            }
+        }
+    };
     if api_key.is_empty() {
         return json_cors(
             &json!({
                 "ok": false,
-                "error": "AI_API_KEY belum diisi di Cloudflare Secrets (atau kirim field 'api_key' dari client)."
+                "error": ""Binding AI_API_KEY berhasil dibaca, tetapi nilainya kosong."
             }),
             500,
         );
