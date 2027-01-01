@@ -75,7 +75,7 @@ async fn handle_ai(mut req: Request, env: &Env) -> Result<Response> {
         .unwrap_or_else(|| match provider.as_str() {
             "deepseek" => "deepseek-chat".to_string(),
             "claude" => "claude-3-5-sonnet-latest".to_string(),
-            _ => "gemini-2.5-flash-lite".to_string(),
+            _ => "gemini-3.5-flash-lite".to_string(),
         });
 
     let mut headers = Headers::new();
