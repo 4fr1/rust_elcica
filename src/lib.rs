@@ -253,10 +253,10 @@ if provider != "gemini" {
             }),
             200,
         ),
-        Err(_) => json_cors(
+        Err(err) => json_cors(
             &json!({
                 "ok": false,
-                "error": "Research Agent gagal memproses tugas."
+                "error": err.to_string()
             }),
             502,
         ),
