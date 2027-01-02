@@ -220,7 +220,10 @@ if provider != "gemini" {
     return json_cors(
         &json!({
             "ok": false,
-            "error": "Agent saat ini hanya mendukung Gemini."
+            "error": format!(
+    "Agent hanya mendukung Gemini. Provider terdeteksi: '{}'",
+    provider
+)
         }),
         400,
     );
