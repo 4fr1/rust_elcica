@@ -37,8 +37,8 @@ pub async fn generate(
 
     if status >= 400 {
         return Err(Error::RustError(format!(
-            "Gemini API gagal dengan status {}",
-            status
+            "Gemini API gagal: status={}, model={}, response={}",
+            status, model, body
         )));
     }
 
