@@ -241,7 +241,8 @@ if provider != "gemini" {
 
     let model = env.secret("AI_MODEL")
         .ok()
-        .map(|s| s.to_string())
+        .map(|s| s.to_string().trim().to_string())
+        .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "gemini-3.5-flash-lite".to_string());
 
     let config = providers::ProviderConfig {
