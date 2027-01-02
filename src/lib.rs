@@ -213,7 +213,8 @@ async fn handle_agent(mut req: Request, env: &Env) -> Result<Response> {
 
     let provider = env.secret("AI_PROVIDER")
         .ok()
-        .map(|s| s.to_string().to_lowercase())
+        .map(|s| s.to_string().trim().to_lowercase())
+        .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "gemini".to_string());
 
 if provider != "gemini" {
